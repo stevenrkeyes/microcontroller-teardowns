@@ -155,8 +155,19 @@
       if (!plot || typeof plot.on !== "function") {
         return;
       }
+      var lastTouchPoint = null;
+      function canHover() {
+        return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      }
       plot.on("plotly_click", function (data) {
         var point = data.points[0];
+        var pointKey = point.curveNumber + ":" + point.pointNumber;
+        if (!canHover()) {
+          if (lastTouchPoint !== pointKey) {
+            lastTouchPoint = pointKey;
+            return;
+          }
+        }
         var id = point.customdata[1];
         var details = document.getElementById("product-table");
         var row = document.getElementById("product-" + id);
